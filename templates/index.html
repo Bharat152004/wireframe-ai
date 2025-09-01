@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Wireframe Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            height: 70vh;
+        }
+
+        .input-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .output-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon {
+            width: 24px;
+            height: 24px;
+        }
+
+        #promptInput {
+            flex: 1;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 200px;
+            margin-bottom: 20px;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+
+        #promptInput:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-bottom: 20px;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #output {
+            flex: 1;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #f9f9f9;
+            position: relative;
+        }
+
+        #outputFrame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: white;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .error-message {
+            display: none;
+            background: #fee;
+            border: 1px solid #fcc;
+            color: #c33;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .success-message {
+            display: none;
+            background: #efe;
+            border: 1px solid #cfc;
+            color: #3c3;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .example-prompts {
+            margin-top: 20px;
+        }
+
+        .example-prompts h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            color: #666;
+        }
+
+        .example-prompt {
+            background: #f5f5f5;
+            padding: 8px 12px;
+            margin: 5px 0;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            font-size: 0.9rem;
+        }
+
+        .example-prompt:hover {
+            background: #e0e0e0;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .download-btn,
+        .preview-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.2s ease;
+        }
+
+        .download-btn:hover {
+            background: #218838;
+        }
+
+        .preview-btn {
+            background: #17a2b8;
+        }
+
+        .preview-btn:hover {
+            background: #138496;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                height: auto;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .input-section,
+            .output-section {
+                min-height: 400px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎨 AI Wireframe Generator</h1>
+            <p>Transform your ideas into beautiful wireframes using AI</p>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <h2 class="section-title">
+                    <span>✨</span>
+                    Describe Your Wireframe
+                </h2>
+                <textarea id="promptInput" placeholder="Describe the wireframe you want to create...
+
+Examples:
+• A modern landing page for a tech startup with hero section, features, and contact form
+• E-commerce product page with image gallery, product details, and buy button
+• Dashboard for a project management app with sidebar navigation and task cards
+• Blog homepage with article grid, sidebar, and header navigation"></textarea>
+
+                <button id="generateBtn" class="generate-btn">
+                    Generate Wireframe
+                </button>
+
+                <div class="example-prompts">
+                    <h3>Quick Examples:</h3>
+                    <div class="example-prompt"
+                        onclick="setPrompt('A modern landing page for a SaaS product with hero section, pricing table, and testimonials')">
+                        SaaS Landing Page
+                    </div>
+                    <div class="example-prompt"
+                        onclick="setPrompt('E-commerce product listing page with filters, product grid, and pagination')">
+                        E-commerce Product Page
+                    </div>
+                    <div class="example-prompt"
+                        onclick="setPrompt('Social media dashboard with post feed, trending topics sidebar, and user profile section')">
+                        Social Media Dashboard
+                    </div>
+                    <div class="example-prompt"
+                        onclick="setPrompt('Restaurant website with menu cards, image gallery, and reservation form')">
+                        Restaurant Website
+                    </div>
+                </div>
+            </div>
+
+            <div class="output-section">
+                <h2 class="section-title">
+                    <span>🖥️</span>
+                    Generated Wireframe
+                </h2>
+
+                <div class="error-message" id="errorMessage"></div>
+                <div class="success-message" id="successMessage"></div>
+
+                <div class="controls" id="controls" style="display: none;">
+                    <button class="download-btn" id="downloadBtn">Download HTML</button>
+                    <button class="preview-btn" id="previewBtn">Open in New Tab</button>
+                </div>
+
+                <div id="output">
+                    <div class="loading" id="loading">
+                        <div class="spinner"></div>
+                        <p>Generating your wireframe...</p>
+                    </div>
+                    <iframe id="outputFrame" style="display: none;"></iframe>
+                    <div id="placeholder"
+                        style="display: flex; align-items: center; justify-content: center; height: 100%; color: #999; flex-direction: column;">
+                        <div style="font-size: 3rem; margin-bottom: 20px;">📋</div>
+                        <p>Your generated wireframe will appear here</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let generatedHTML = '';
+
+        function setPrompt(prompt) {
+            document.getElementById('promptInput').value = prompt;
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            hideSuccess();
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('successMessage');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            hideError();
+        }
+
+        function hideError() {
+            document.getElementById('errorMessage').style.display = 'none';
+        }
+
+        function hideSuccess() {
+            document.getElementById('successMessage').style.display = 'none';
+        }
+
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('outputFrame').style.display = 'none';
+            document.getElementById('placeholder').style.display = 'none';
+            document.getElementById('controls').style.display = 'none';
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        function showOutput(html) {
+            const frame = document.getElementById('outputFrame');
+            const doc = frame.contentDocument || frame.contentWindow.document;
+            doc.open();
+            doc.write(html);
+            doc.close();
+
+            frame.style.display = 'block';
+            document.getElementById('placeholder').style.display = 'none';
+            document.getElementById('controls').style.display = 'flex';
+            generatedHTML = html;
+        }
+
+        document.getElementById('generateBtn').addEventListener('click', async function () {
+            const prompt = document.getElementById('promptInput').value.trim();
+
+            if (!prompt) {
+                showError('Please enter a description for your wireframe');
+                return;
+            }
+
+            hideError();
+            hideSuccess();
+            showLoading();
+
+            const btn = this;
+            btn.disabled = true;
+            btn.textContent = 'Generating...';
+
+            try {
+                const response = await fetch('/generate-wireframe', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ prompt: prompt })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showOutput(data.html);
+                    showSuccess('Wireframe generated successfully!');
+                } else {
+                    showError(data.error || 'Failed to generate wireframe');
+                }
+            } catch (error) {
+                showError('Network error: ' + error.message);
+                console.error('Error:', error);
+            } finally {
+                hideLoading();
+                btn.disabled = false;
+                btn.textContent = 'Generate Wireframe';
+            }
+        });
+
+        document.getElementById('downloadBtn').addEventListener('click', function () {
+            if (generatedHTML) {
+                const blob = new Blob([generatedHTML], { type: 'text/html' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'wireframe.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+        });
+
+        document.getElementById('previewBtn').addEventListener('click', function () {
+            if (generatedHTML) {
+                const newWindow = window.open();
+                newWindow.document.write(generatedHTML);
+                newWindow.document.close();
+            }
+        });
+
+        // Check API health on page load
+        fetch('/health')
+            .then(response => response.json())
+            .then(data => {
+                if (!data.api_configured) {
+                    showError('Gemini API key not configured. Please set GEMINI_API_KEY in your environment.');
+                }
+            })
+            .catch(() => {
+                showError('Could not connect to the backend server.');
+            });
+    </script>
+</body>
+
+</html>
